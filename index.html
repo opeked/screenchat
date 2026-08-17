@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScreenChat – Compartilhamento seguro + Chat</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #2d3a4f;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ========== TELA INICIAL ========== */
+    #lobby {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(34,197,94,0.08) 0%, transparent 50%),
+        var(--bg);
+    }
+
+    .lobby-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+    }
+
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34,197,94,0.12);
+      color: #4ade80;
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 28px;
+      border: 1px solid rgba(34,197,94,0.25);
+    }
+
+    .warning-box {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 0.82rem;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: left;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .warning-box strong {
+      color: #fecaca;
+    }
+
+    .warning-box code {
+      background: rgba(0,0,0,0.3);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    input[type="text"]::placeholder {
+      color: #64748b;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface2);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .room-code-display {
+      font-family: 'Courier New', monospace;
+      font-size: 1.6rem;
+      letter-spacing: 4px;
+      background: var(--surface2);
+      padding: 16px;
+      border-radius: 10px;
+      margin: 16px 0;
+      border: 1px dashed var(--border);
+      user-select: all;
+    }
+
+    /* ========== SALA ========== */
+    #room {
+      display: none;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .room-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .room-code-badge {
+      font-family: 'Courier New', monospace;
+      background: var(--surface2);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      width: auto;
+    }
+
+    .btn-share {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-share:hover {
+      background: #16a34a;
+    }
+
+    .btn-share.active {
+      background: #f59e0b;
+      color: #1c1917;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Área de tela */
+    .screen-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #0a0e14;
+      position: relative;
+    }
+
+    .video-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #localVideo {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+      display: none;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px;
+    }
+
+    .placeholder svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .placeholder h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .screen-label {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(0,0,0,0.7);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      display: none;
+    }
+
+    /* Chat */
+    .chat-panel {
+      width: 340px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      max-width: 90%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .message.own {
+      align-self: flex-end;
+      background: var(--primary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.other {
+      align-self: flex-start;
+      background: var(--surface2);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message .meta {
+      font-size: 0.72rem;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .message.system {
+      align-self: center;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    .chat-input-area {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      padding: 12px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .chat-input-area input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-send {
+      width: 48px;
+      padding: 0;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .btn-send:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      .main-area {
+        flex-direction: column;
+      }
+      .chat-panel {
+        width: 100%;
+        height: 40vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .top-bar {
+        padding: 10px 12px;
+      }
+    }
+
+    /* Utilitários */
+    .hidden { display: none !important; }
+    .flex { display: flex !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ========== LOBBY ========== -->
+  <div id="lobby">
+    <div class="lobby-card">
+      <div class="logo">ScreenChat</div>
+      <p class="tagline">Compartilhamento de tela + chat para suporte seguro</p>
+      
+      <div class="trust-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Feito para aumentar a confiança no suporte remoto
+      </div>
+
+      <div class="warning-box" id="secureContextWarning">
+        <strong>⚠️ Compartilhamento de tela bloqueado</strong><br>
+        O navegador só permite compartilhar a tela em páginas servidas por <strong>HTTPS</strong> ou <strong>localhost</strong>.<br><br>
+        Você abriu o arquivo diretamente (<code>file://</code>). Para funcionar:
+        <br>• Use a extensão <strong>Live Server</strong> no VS Code, ou
+        <br>• Rode: <code>npx serve .</code> ou <code>python -m http.server 8080</code>
+        <br>• Depois acesse via <code>http://localhost:...</code>
+      </div>
+
+      <!-- Entrar / Criar -->
+      <div id="join-form">
+        <div class="form-group">
+          <label for="userName">Seu nome</label>
+          <input type="text" id="userName" placeholder="Ex: Ana (Suporte)" maxlength="24" />
+        </div>
+        <div class="form-group">
+          <label for="roomCodeInput">Código da sala</label>
+          <input type="text" id="roomCodeInput" placeholder="Ex: ABC123" maxlength="8" style="text-transform: uppercase; letter-spacing: 2px;" />
+        </div>
+        <button class="btn btn-primary" onclick="joinRoom()">Entrar na sala</button>
+        
+        <div class="divider">ou</div>
+        
+        <button class="btn btn-secondary" onclick="createRoom()">Criar nova sala</button>
+      </div>
+
+      <!-- Após criar sala -->
+      <div id="created-room" class="hidden">
+        <p style="color: var(--text-muted); margin-bottom: 8px;">Sala criada! Compartilhe o código:</p>
+        <div class="room-code-display" id="generatedCode"></div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+          Quem for receber o suporte usa este código para entrar.
+        </p>
+        <button class="btn btn-primary" onclick="enterCreatedRoom()">Entrar nesta sala</button>
+        <button class="btn btn-secondary" onclick="backToLobby()">Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SALA ========== -->
+  <div id="room">
+    <div class="top-bar">
+      <div class="room-info">
+        <div class="status-dot" title="Conectado"></div>
+        <span>Sala:</span>
+        <span class="room-code-badge" id="currentRoomCode">------</span>
+        <span style="color: var(--text-muted); font-size: 0.9rem;" id="participantCount">1 pessoa</span>
+      </div>
+      <div class="controls">
+        <button class="btn btn-sm btn-share" id="shareBtn" onclick="toggleScreenShare()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Compartilhar tela
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="leaveRoom()">Sair</button>
+      </div>
+    </div>
+
+    <div class="main-area">
+      <!-- Área de compartilhamento -->
+      <div class="screen-area">
+        <div class="video-container">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <div class="placeholder" id="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+              <path d="M12 8v4M10 10h4" stroke-linecap="round"/>
+            </svg>
+            <h3>Nenhuma tela sendo compartilhada</h3>
+            <p>Clique em “Compartilhar tela” para começar.<br>
+            Ideal para suporte remoto com transparência.</p>
+          </div>
+          <div class="screen-label" id="screenLabel">Sua tela</div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="chat-panel">
+        <div class="chat-header">
+          <span>Chat da sala</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted);" id="chatStatus">local</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="message system">Bem-vindo à sala. Mensagens ficam apenas neste navegador (protótipo).</div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Digite uma mensagem..." maxlength="500" onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="btn-send" onclick="sendMessage()" title="Enviar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== ESTADO ==========
+    let currentRoom = null;
+    let userName = 'Anônimo';
+    let isSharing = false;
+    let localStream = null;
+    let generatedCode = null;
+
+    // ========== LOBBY ==========
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function createRoom() {
+      const name = document.getElementById('userName').value.trim();
+      if (name) userName = name;
+      
+      generatedCode = generateRoomCode();
+      document.getElementById('generatedCode').textContent = generatedCode;
+      document.getElementById('join-form').classList.add('hidden');
+      document.getElementById('created-room').classList.remove('hidden');
+    }
+
+    function backToLobby() {
+      document.getElementById('join-form').classList.remove('hidden');
+      document.getElementById('created-room').classList.add('hidden');
+      generatedCode = null;
+    }
+
+    function enterCreatedRoom() {
+      if (!generatedCode) return;
+      currentRoom = generatedCode;
+      startRoom();
+    }
+
+    function joinRoom() {
+      const name = document.getElementById('userName').value.trim();
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      
+      if (!code || code.length < 4) {
+        alert('Digite um código de sala válido (mínimo 4 caracteres).');
+        return;
+      }
+      if (name) userName = name;
+      
+      currentRoom = code;
+      startRoom();
+    }
+
+    function startRoom() {
+      document.getElementById('lobby').style.display = 'none';
+      document.getElementById('room').style.display = 'flex';
+      document.getElementById('currentRoomCode').textContent = currentRoom;
+      
+      addSystemMessage(`${userName} entrou na sala.`);
+
+      // Avisa na sala se o compartilhamento de tela não vai funcionar
+      if (!window.isSecureContext || location.protocol === 'file:') {
+        addSystemMessage('⚠️ Compartilhamento de tela indisponível: abra a página via localhost (veja o aviso na tela inicial).');
+        const shareBtn = document.getElementById('shareBtn');
+        shareBtn.disabled = true;
+        shareBtn.style.opacity = '0.5';
+        shareBtn.title = 'Disponível apenas em HTTPS ou localhost';
+      }
+      
+      // Foco no chat
+      document.getElementById('chatInput').focus();
+    }
+
+    function leaveRoom() {
+      if (isSharing) stopScreenShare();
+      
+      currentRoom = null;
+      document.getElementById('room').style.display = 'none';
+      document.getElementById('lobby').style.display = 'flex';
+      document.getElementById('join-form').classList.remove('hidden');
+      document.getElementById('created-room').classList.add('hidden');
+      document.getElementById('roomCodeInput').value = '';
+      
+      // Limpa chat
+      document.getElementById('chatMessages').innerHTML = 
+        '<div class="message system">Bem-vindo à sala. Mensagens ficam apenas neste navegador (protótipo).</div>';
+    }
+
+    // ========== COMPARTILHAMENTO DE TELA ==========
+    async function toggleScreenShare() {
+      if (isSharing) {
+        stopScreenShare();
+      } else {
+        await startScreenShare();
+      }
+    }
+
+    async function startScreenShare() {
+      // Verifica se o navegador permite display-capture
+      if (!window.isSecureContext) {
+        showScreenShareBlockedAlert();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert('Seu navegador não suporta compartilhamento de tela.');
+        return;
+      }
+
+      try {
+        localStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            cursor: 'always',
+            displaySurface: 'monitor'
+          },
+          audio: false
+        });
+
+        const video = document.getElementById('localVideo');
+        video.srcObject = localStream;
+        video.style.display = 'block';
+        document.getElementById('placeholder').style.display = 'none';
+        document.getElementById('screenLabel').style.display = 'block';
+
+        isSharing = true;
+        const btn = document.getElementById('shareBtn');
+        btn.classList.add('active');
+        btn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+            <line x1="6" y1="8" x2="18" y2="16" stroke-width="2"/>
+          </svg>
+          Parar compartilhamento
+        `;
+
+        addSystemMessage(`${userName} começou a compartilhar a tela.`);
+
+        // Quando o usuário para pelo próprio seletor do navegador
+        localStream.getVideoTracks()[0].onended = () => {
+          stopScreenShare();
+        };
+
+      } catch (err) {
+        console.error('Erro ao compartilhar tela:', err);
+
+        if (err.name === 'NotAllowedError') {
+          // Pode ser: usuário cancelou OU permissions policy bloqueou
+          const msg = err.message || '';
+          if (msg.includes('permissions policy') || msg.includes('display-capture') || !window.isSecureContext) {
+            showScreenShareBlockedAlert();
+          }
+          // Se o usuário simplesmente cancelou o seletor, não mostra alerta
+        } else {
+          alert('Não foi possível compartilhar a tela.\n\nErro: ' + (err.message || err.name));
+        }
+      }
+    }
+
+    function showScreenShareBlockedAlert() {
+      const isFile = location.protocol === 'file:';
+      let message = 'O navegador bloqueou o compartilhamento de tela.\n\n';
+
+      if (isFile) {
+        message += 'Você abriu o arquivo diretamente (file://).\n\n';
+        message += 'Para funcionar, sirva a página por HTTP local:\n\n';
+        message += '1. Abra o terminal na pasta do arquivo\n';
+        message += '2. Rode:  npx serve .\n';
+        message += '   ou:   python -m http.server 8080\n';
+        message += '3. Acesse http://localhost:3000 (ou a porta indicada)\n\n';
+        message += 'Alternativa: use a extensão "Live Server" no VS Code.';
+      } else {
+        message += 'A página precisa estar em HTTPS ou localhost.\n';
+        message += 'Verifique também se não está dentro de um iframe restrito.';
+      }
+
+      alert(message);
+    }
+
+    function stopScreenShare() {
+      if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+      }
+
+      const video = document.getElementById('localVideo');
+      video.srcObject = null;
+      video.style.display = 'none';
+      document.getElementById('placeholder').style.display = 'block';
+      document.getElementById('screenLabel').style.display = 'none';
+
+      isSharing = false;
+      const btn = document.getElementById('shareBtn');
+      btn.classList.remove('active');
+      btn.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <path d="M8 21h8M12 17v4"/>
+        </svg>
+        Compartilhar tela
+      `;
+
+      addSystemMessage(`${userName} parou de compartilhar a tela.`);
+    }
+
+    // ========== CHAT ==========
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(userName, text, true);
+      input.value = '';
+      input.focus();
+    }
+
+    function addMessage(author, text, isOwn = false) {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `message ${isOwn ? 'own' : 'other'}`;
+      
+      const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      div.innerHTML = `
+        <div class="meta">${author} · ${time}</div>
+        <div>${escapeHtml(text)}</div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function addSystemMessage(text) {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'message system';
+      div.textContent = text;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ========== INICIALIZAÇÃO ==========
+    // Mostra aviso se não estiver em contexto seguro (file:// ou HTTP não-local)
+    function checkSecureContext() {
+      const warning = document.getElementById('secureContextWarning');
+      if (!window.isSecureContext || location.protocol === 'file:') {
+        warning.style.display = 'block';
+      }
+    }
+
+    checkSecureContext();
+
+    // Permite pressionar Enter no campo de código
+    document.getElementById('roomCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinRoom();
+    });
+    document.getElementById('userName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const code = document.getElementById('roomCodeInput').value.trim();
+        if (code) joinRoom();
+        else createRoom();
+      }
+    });
+  </script>
+</body>
+</html>
